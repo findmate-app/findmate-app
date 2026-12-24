@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINDMATE</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f3f6fc;
+color:#172b4d;
+}
+header{
+background:#10264a;
+color:white;
+padding:24px 18px;
+text-align:center;
+}
+header h1{font-size:30px;margin:0}
+header p{color:#d9e4f7;margin-bottom:0}
+main{padding:25px 16px;max-width:480px;margin:auto}
+.welcome{
+text-align:center;
+padding:20px 5px;
+}
+.welcome h2{font-size:25px}
+.welcome p{color:#63718a;line-height:1.6}
+.card{
+background:white;
+padding:20px;
+border-radius:15px;
+margin:15px 0;
+box-shadow:0 4px 15px #10264a12;
+}
+.card h3{margin-top:0}
+.card p{color:#68758a;line-height:1.5}
+button{
+width:100%;
+padding:14px;
+border:0;
+border-radius:9px;
+background:#1769e0;
+color:white;
+font-size:16px;
+font-weight:bold;
+}
+.secondary{background:#10264a}
+footer{text-align:center;padding:20px;color:#8490a3;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>FINDMATE</h1>
+<p>Lost Today, Found Tomorrow.</p>
+</header>
+
+<main>
+<section class="welcome">
+<h2>Find What's Lost.</h2>
+<p>Helping lost belongings find their way home through smart QR technology.</p>
+</section>
+
+<div class="card">
+<h3>📷 Scan QR Code</h3>
+<p>Scan a FINDMATE tag to help return a lost item.</p>
+<button onclick="window.location.href='scan.html'">Scan QR Code</button>
+</div>
+
+<div class="card">
+<h3>🔎 Report Found Item</h3>
+<p>Found something? Help its owner find it.</p>
+<button class="secondary" onclick="window.location.href='scan.html?mode=report'">Report Found Item</button>
+</div>
+
+<div class="card">
+<h3>👤 Owner Login</h3>
+<p>Manage your registered FINDMATE items.</p>
+<a href="./login.html">
+<button type="button">Owner Login</button>
+</a>
+</div>
+
+<footer>© 2026 FINDMATE | Smart Lost & Found</footer>
+</main>
+</body>
+</html>
