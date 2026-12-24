@@ -183,7 +183,7 @@ itemUrl.searchParams.set("id", doc.id);
 
 const qrImage = document.createElement("img");
 
-QRCode.toDataURL(itemUrl).then((url) => {
+QRCode.toDataURL(itemUrl.toString()).then((url) => {
   qrImage.src = url;
   qrImage.style.width = "150px";
   qrImage.style.display = "block";
