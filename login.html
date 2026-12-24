@@ -1,0 +1,147 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINDMATE Login</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f1f5fb;
+color:#172b4d;
+padding:25px 15px;
+}
+.card{
+max-width:420px;
+margin:45px auto;
+background:white;
+padding:25px;
+border-radius:16px;
+box-shadow:0 4px 18px #0001;
+}
+h1{text-align:center;color:#10264a}
+p{text-align:center;color:#68758a}
+input{
+width:100%;
+padding:14px;
+margin:10px 0;
+border:1px solid #ccd5e2;
+border-radius:8px;
+font-size:15px;
+}
+button{
+width:100%;
+padding:14px;
+margin-top:12px;
+border:0;
+border-radius:8px;
+background:#1769e0;
+color:white;
+font-size:16px;
+font-weight:bold;
+}
+.secondary{background:#10264a}
+#message{text-align:center;margin-top:15px}
+a{color:#1769e0}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h1>FINDMATE</h1>
+<p>Owner Account</p>
+
+<input type="email" id="email" placeholder="Enter Email Address">
+
+<input type="password" id="password" placeholder="Enter Password">
+
+  
+<button type="button" id="loginBtn">Login</button>
+
+<button type="button" class="secondary" id="signupBtn">
+Create Account
+</button>
+
+
+<div id="message"></div>
+
+<p><a href="index.html">Back to Home</a></p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+ const firebaseConfig = {
+  apiKey: "AIzaSyBU11V6dWbxGi1bsouLO1iMXwg50oS1020",
+  authDomain: "findmate-12b87.firebaseapp.com",
+  projectconstId: "findmate-12b87",
+  storageBucket: "findmate-12b87.firebasestorage.app",
+  messagingSenderId: "232494945021",
+  appId: "1:232494945021:web:0e776c8f7b11407e382494",
+  measurementId: "G-8KCSREYSM3"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+document.getElementById("signupBtn").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+if (!email || !email.includes("@") || !email.includes(".")) {
+  alert("Please enter a valid email address.");
+  return;
+}
+
+if (!password) {
+  alert("Please enter your password.");
+  return;
+  }
+  try {
+    await createUserWithEmailAndPassword(auth, email, password);
+    const params = new URLSearchParams(window.location.search);
+const next = params.get("next");
+const activationId = params.get("id");
+
+if (next === "activate" && activationId) {
+  window.location.href =
+    "activate.html?id=" + encodeURIComponent(activationId);
+} else {
+  window.location.href = "dashboard.html";
+}
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    alert("Login successful!");
+    const params = new URLSearchParams(window.location.search);
+const next = params.get("next");
+const activationId = params.get("id");
+
+if (next === "activate" && activationId) {
+  window.location.href =
+    "activate.html?id=" + encodeURIComponent(activationId);
+} else {
+  window.location.href = "dashboard.html";
+}
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINDMATE QR Scanner</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  text-align: center;
+  padding: 20px;
+}
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  max-width: 450px;
+  margin: 20px auto;
+}
+h1 { color: #10264a; }
+#reader {
+  width: 100%;
+  margin: 20px auto;
+}
+button {
+  background: #10264a;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+<div class="card">
+<h1>FINDMATE</h1>
+<h2>Scan QR Code</h2>
+<p>Place the FINDMATE QR code inside the camera frame.</p>
+
+<div id="reader"></div>
+  <input type="file" id="qrImageInput" accept="image/*">
+<p id="status">Starting scanner...</p>
+
+<button onclick="window.location.href='index.html'">
+Back to Home
+</button>
+</div>
+
+<script>
+const scanner = new Html5Qrcode("reader");
+
+function openQRResult(decodedText) {
+  try {
+    const url = new URL(decodedText);
+
+    if (url.origin !== window.location.origin) {
+      document.getElementById("status").textContent =
+        "Invalid FINDMATE QR Code.";
+      return;
+    }
+
+    if (url.pathname !== "/item.html") {
+      document.getElementById("status").textContent =
+        "This is not a FINDMATE item QR Code.";
+      return;
+    }
+
+    const itemId = url.searchParams.get("id");
+
+    if (!itemId) {
+      document.getElementById("status").textContent =
+        "Invalid Item ID.";
+      return;
+    }
+
+    const scanParams = new URLSearchParams(window.location.search);
+
+    if (scanParams.get("mode") === "report") {
+      window.location.href =
+        "report.html?id=" + encodeURIComponent(itemId);
+    } else {
+      window.location.href = url.href;
+    }
+
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "Invalid QR Code.";
+  }
+}
+
+function startScanner() {
+  scanner.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: 250 },
+    (decodedText) => {
+      scanner.stop().then(() => {
+        openQRResult(decodedText);
+      });
+    },
+    () => {}
+  ).catch((error) => {
+    document.getElementById("status").textContent =
+      "Camera could not start. Allow camera permission and try again.";
+  });
+}
+
+document.getElementById("qrImageInput").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  try {
+    await scanner.stop().catch(() => {});
+
+    const decodedText = await scanner.scanFile(file, true);
+
+    openQRResult(decodedText);
+
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "QR Code not found in this image. Try another image.";
+  }
+});
+
+startScanner();
+</script>
+</body>
+</html>

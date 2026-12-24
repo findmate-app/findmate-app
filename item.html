@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINDMATE - Found Item</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #172554;
+}
+header {
+  background: #172554;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+.container {
+  max-width: 500px;
+  margin: 25px auto;
+  padding: 15px;
+}
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #0001;
+}
+p {
+  line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>FINDMATE</h1>
+<p>Lost Today, Found Tomorrow.</p>
+</header>
+
+<div class="container">
+<div class="card">
+<h2>Thank You for Scanning!</h2>
+
+<p>You have scanned a FINDMATE QR tag.</p>
+
+<p id="itemInfo"></p>
+
+<p>Have you found this item? You can help return it to its owner.</p>
+
+<a id="reportLink" href="#">Report Found Item</a>
+</div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+    const firebaseConfig = {
+  apiKey: "AIzaSyBU11V6dWbxGi1bsouLO1iMXwg50oS1020",
+  authDomain: "findmate-12b87.firebaseapp.com",
+  projectId: "findmate-12b87",
+  storageBucket: "findmate-12b87.firebasestorage.app",
+  messagingSenderId: "232494945021",
+  appId: "1:232494945021:web:0e776c8f7b11407e382494",
+  measurementId: "G-8KCSREYSM3"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const params = new URLSearchParams(window.location.search);
+const itemId = params.get("id");
+  document.getElementById("reportLink").href =
+  "report.html?id=" + encodeURIComponent(itemId);
+async function loadItem() {
+  const itemInfo = document.getElementById("itemInfo");
+
+  if (!itemId) {
+    itemInfo.textContent = "Invalid QR Code.";
+    return;
+  }
+
+  try {
+    const itemRef = doc(db, "publicItems", itemId);
+    const itemSnap = await getDoc(itemRef);
+
+    if (itemSnap.exists()) {
+      const item = itemSnap.data();
+      itemInfo.textContent =
+        "Item: " + item.name + " | " + item.description;
+    } else {
+      itemInfo.textContent = "Item not found.";
+    }
+  } catch (error) {
+    itemInfo.textContent = "Unable to load item.";
+  }
+}
+
+loadItem();
+  </script>
+
+
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINDMATE - Report Found Item</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #172554;
+}
+header {
+  background: #172554;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+.container {
+  max-width: 450px;
+  margin: 30px auto;
+  padding: 20px;
+}
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+}
+input, textarea, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 12px;
+  font-size: 16px;
+}
+button {
+  background: #172554;
+  color: white;
+  border: none;
+  border-radius: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>FINDMATE</h2>
+<p>Report Found Item</p>
+</header>
+
+<div class="container">
+<div class="card">
+
+<h3>Help Return This Item</h3>
+<p id="itemInfo">Loading item...</p>
+<input type="text" id="finderName"
+placeholder="Your Name">
+
+<textarea id="message"
+placeholder="Message for the owner"></textarea>
+
+<button id="sendButton">Send Report</button>
+
+</div>
+</div>
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  doc,
+  getDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+  apiKey: "AIzaSyBU11V6dWbxGi1bsouLO1iMXwg50oS1020",
+  authDomain: "findmate-12b87.firebaseapp.com",
+  projectId: "findmate-12b87",
+  storageBucket: "findmate-12b87.firebasestorage.app",
+  messagingSenderId: "232494945021",
+  appId: "1:232494945021:web:0e776c8f7b11407e382494",
+  measurementId: "G-8KCSREYSM3"
+};
+  
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const params = new URLSearchParams(window.location.search);
+const itemId = params.get("id");
+  async function loadItemInfo() {
+  const itemInfo = document.getElementById("itemInfo");
+
+  if (!itemId) {
+    itemInfo.textContent = "Invalid QR Code.";
+    return;
+  }
+
+  try {
+    const itemRef = doc(db, "publicItems", itemId);
+    const itemSnap = await getDoc(itemRef);
+
+    if (itemSnap.exists()) {
+      const item = itemSnap.data();
+
+      itemInfo.textContent =
+        "Item: " + item.name + " | " + item.description;
+    } else {
+      itemInfo.textContent = "Item not found.";
+    }
+  } catch (error) {
+    itemInfo.textContent = "Unable to load item.";
+  }
+}
+
+loadItemInfo();
+  document.getElementById("sendButton").addEventListener("click", async () => {
+
+  const finderName = document.getElementById("finderName").value.trim();
+  const message = document.getElementById("message").value.trim();
+
+  if (!itemId) {
+    alert("Invalid Item QR Code.");
+    return;
+  }
+
+  if (!finderName || !message) {
+    alert("Please enter your name and message.");
+    return;
+  }
+
+  try {
+    const itemRef = doc(db, "publicItems", itemId);
+    const itemSnap = await getDoc(itemRef);
+
+    if (!itemSnap.exists()) {
+      alert("Item not found.");
+      return;
+    }
+
+    await addDoc(collection(db, "reports"), {
+      itemId: itemId,
+      finderName: finderName,
+      message: message,
+      createdAt: serverTimestamp()
+    });
+
+    alert("Report sent successfully!");
+
+    document.getElementById("finderName").value = "";
+    document.getElementById("message").value = "";
+
+  } catch (error) {
+    alert("Error sending report: " + error.message);
+  }
+
+});
+  
+</script>
+</body>
+</html>

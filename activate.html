@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FINDMATE - Activate QR</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .card {
+      max-width: 400px;
+      margin: 60px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      color: #2563eb;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+    }
+
+    .secondary {
+      background: #475569;
+    }
+
+    #status {
+      margin-top: 18px;
+      color: #475569;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h1>FINDMATE</h1>
+
+    <h2>Activate Your QR Tag</h2>
+
+    <p>
+      Welcome to FINDMATE!
+      Activate your unique QR tag to protect
+      your belongings.
+    </p>
+<input
+  type="text"
+  id="itemName"
+  placeholder="Enter Item Name"
+  style="width:90%;padding:12px;margin:8px 0;"
+>
+
+<textarea
+  id="itemDescription"
+  placeholder="Enter Item Description"
+  style="width:90%;padding:12px;margin:8px 0;"
+></textarea>
+
+<button id="activateBtn">
+  Activate My QR
+</button>
+    <p id="status">Checking your QR Code...</p>
+
+<button type="button" id="loginBtn">
+  Login
+</button>
+
+<button type="button" class="secondary" id="signupBtn">
+  Create Account
+</button>
+  </div>
+
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import {
+    getAuth,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc
+  } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+   const firebaseConfig = {
+  apiKey: "AIzaSyBU11V6dWbxGi1bsouLO1iMXwg50oS1020",
+  authDomain: "findmate-12b87.firebaseapp.com",
+  projectconstId: "findmate-12b87",
+  storageBucket: "findmate-12b87.firebasestorage.app",
+  messagingSenderId: "232494945021",
+  appId: "1:232494945021:web:0e776c8f7b11407e382494",
+  measurementId: "G-8KCSREYSM3"
+};
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const activationId =
+    new URLSearchParams(window.location.search).get("id");
+
+  const statusBox = document.getElementById("status");
+const activateBtn = document.getElementById("activateBtn");
+const itemNameInput = document.getElementById("itemName");
+const itemDescriptionInput = document.getElementById("itemDescription");
+onAuthStateChanged(auth, async (user) => {
+  if (!activationId) {
+    statusBox.textContent = "Invalid Activation QR Code.";
+    return;
+  }
+
+  if (!user) {
+    statusBox.textContent = "Please login first.";
+    return;
+  }
+
+  try {
+    const codeRef = doc(db, "activationCodes", activationId);
+    const codeSnap = await getDoc(codeRef);
+
+    if (!codeSnap.exists()) {
+      statusBox.textContent = "QR Code not found.";
+      return;
+    }
+
+    if (codeSnap.data().status !== "unused") {
+      statusBox.textContent = "This QR Code is Already Activated.";
+      activateBtn.disabled = true;
+      return;
+    }
+
+    statusBox.textContent = "QR ready. Enter item details.";
+
+    activateBtn.onclick = async () => {
+      const name = itemNameInput.value.trim();
+      const description = itemDescriptionInput.value.trim();
+
+      if (!name || !description) {
+        statusBox.textContent = "Enter item name and description.";
+        return;
+      }
+
+      activateBtn.disabled = true;
+      statusBox.textContent = "Activating...";
+
+      try {
+        const { runTransaction, collection, serverTimestamp } =
+          await import("https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js");
+
+        await runTransaction(db, async (transaction) => {
+          const freshCode = await transaction.get(codeRef);
+
+          if (!freshCode.exists() || freshCode.data().status !== "unused" ||
+              freshCode.data().ownerId !== "unassigned" ||
+              freshCode.data().itemId !== "unassigned") {
+            throw new Error("This QR Code is Already Activated.");
+          }
+
+          const itemRef = doc(collection(db, "items"));
+          const publicRef = doc(db, "publicItems", itemRef.id);
+
+          transaction.set(itemRef, {
+            name,
+            description,
+            ownerId: user.uid,
+            createdAt: serverTimestamp()
+          });
+
+          transaction.set(publicRef, { name, description });
+
+          transaction.update(codeRef, {
+            status: "active",
+            ownerId: user.uid,
+            itemId: itemRef.id
+          });
+        });
+
+        statusBox.textContent = "QR Activated Successfully!";
+        activateBtn.textContent = "Activated";
+      } catch (error) {
+        statusBox.textContent = error.message || "Activation failed.";
+        activateBtn.disabled = false;
+      }
+    };
+  } catch (error) {
+    statusBox.textContent = "Error checking QR Code.";
+  }
+});
+    window.goToLogin = function () {
+  window.location.href =
+    "login.html?next=activate&id=" +
+    encodeURIComponent(activationId);
+};
+
+window.goToSignup = function () {
+  window.location.href =
+    "login.html?next=activate&id=" +
+    encodeURIComponent(activationId);
+};
+    document.getElementById("loginBtn").onclick = function () {
+  const id = new URLSearchParams(window.location.search).get("id");
+
+  window.location.href =
+    "login.html?next=activate&id=" + encodeURIComponent(id || "");
+};
+
+document.getElementById("signupBtn").onclick = function () {
+  const id = new URLSearchParams(window.location.search).get("id");
+
+  window.location.href =
+    "login.html?next=activate&id=" + encodeURIComponent(id || "");
+};
+  </script>
+</body>
+</html>
