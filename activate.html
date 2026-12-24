@@ -209,7 +209,8 @@ if (freshData.itemId !== "unassigned") {
         statusBox.textContent = "QR Activated Successfully!";
         activateBtn.textContent = "Activated";
       } catch (error) {
-        statusBox.textContent = error.message || "Activation failed.";
+        console.error("Activation error:", error);
+statusBox.textContent = error.code + ": " + error.message;
         activateBtn.disabled = false;
       }
     };
