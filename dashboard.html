@@ -178,7 +178,8 @@ onAuthStateChanged(auth, (user) => {
 
       div.appendChild(heading);
       div.appendChild(description);
-      const itemUrl = window.location.origin + "/item.html?id=" + doc.id;
+      const itemUrl = new URL("item.html", window.location.href);
+itemUrl.searchParams.set("id", doc.id);
 
 const qrImage = document.createElement("img");
 

@@ -64,7 +64,9 @@ function openQRResult(decodedText) {
       return;
     }
 
-    if (url.pathname !== "/item.html") {
+    const expectedItemPath = new URL("item.html", window.location.href).pathname;
+
+if (url.pathname !== expectedItemPath) {
       document.getElementById("status").textContent =
         "This is not a FINDMATE item QR Code.";
       return;
