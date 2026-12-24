@@ -180,7 +180,7 @@ if (freshData.status !== "unused") {
 }
 
 if (freshData.ownerId !== "unassigned") {
-  throw new Error("DEBUG: Owner is already assigned.");
+  throw new Error("DEBUG Owner value: [" + freshData.ownerId + "]");
 }
 
 if (freshData.itemId !== "unassigned") {
