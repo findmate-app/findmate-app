@@ -216,19 +216,16 @@ window.goToSignup = function () {
     "login.html?next=activate&id=" +
     encodeURIComponent(activationId);
 };
-    document.getElementById("loginBtn").onclick = function () {
+
+    document.getElementById("loginBtn").addEventListener("click", function () {
   const id = new URLSearchParams(window.location.search).get("id");
+  window.location.href = "login.html?next=activate&id=" + encodeURIComponent(id || "");
+});
 
-  window.location.href =
-    "login.html?next=activate&id=" + encodeURIComponent(id || "");
-};
-
-document.getElementById("signupBtn").onclick = function () {
+document.getElementById("signupBtn").addEventListener("click", function () {
   const id = new URLSearchParams(window.location.search).get("id");
-
-  window.location.href =
-    "login.html?next=activate&id=" + encodeURIComponent(id || "");
-};
+  window.location.href = "login.html?next=activate&id=" + encodeURIComponent(id || "");
+});
   </script>
 </body>
 </html>
