@@ -169,11 +169,23 @@ onAuthStateChanged(auth, async (user) => {
         await runTransaction(db, async (transaction) => {
           const freshCode = await transaction.get(codeRef);
 
-          if (!freshCode.exists() || freshCode.data().status !== "unused" ||
-              freshCode.data().ownerId !== "unassigned" ||
-              freshCode.data().itemId !== "unassigned") {
-            throw new Error("This QR Code is Already Activated.");
-          }
+          if (!freshCode.exists()) {
+  throw new Error("DEBUG: QR document missing.");
+}
+
+const freshData = freshCode.data();
+
+if (freshData.status !== "unused") {
+  throw new Error("DEBUG: Status is " + freshData.status);
+}
+
+if (freshData.ownerId !== "unassigned") {
+  throw new Error("DEBUG: Owner is already assigned.");
+}
+
+if (freshData.itemId !== "unassigned") {
+  throw new Error("DEBUG: Item is already assigned.");
+}
 
           const itemRef = doc(collection(db, "items"));
           const publicRef = doc(db, "publicItems", itemRef.id);
