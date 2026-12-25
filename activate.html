@@ -131,37 +131,39 @@ onAuthStateChanged(auth, async (user) => {
   
 
   try {
-    const codeRef = doc(db, "activationCodes", activationId);
-    const codeSnap = await getDoc(codeRef);
+  const redirectRef = doc(db, "qrRedirects", activationId);
+  const redirectSnap = await getDoc(redirectRef);
 
-    if (!codeSnap.exists()) {
-      statusBox.textContent = "QR Code not found.";
-      return;
-    }
+  if (redirectSnap.exists()) {
+    const redirectData = redirectSnap.data();
 
-    const codeData = codeSnap.data();
-
-if (codeData.status === "active") {
-  if (!codeData.itemId) {
-    statusBox.textContent = "QR item record not found.";
+    window.location.href =
+      "item.html?id=" + encodeURIComponent(redirectData.itemId);
     return;
   }
 
-  window.location.href =
-    "item.html?id=" + encodeURIComponent(codeData.itemId);
-  return;
-}
-if (!user) {
-  statusBox.textContent = "Please login first.";
-  return;
-}
-if (codeData.status !== "unused") {
-  statusBox.textContent = "Invalid QR Code Status.";
-  activateBtn.disabled = true;
-  return;
-}
+  if (!user) {
+    statusBox.textContent = "Please login first.";
+    return;
+  }
 
-    statusBox.textContent = "QR ready. Enter item details.";
+  const codeRef = doc(db, "activationCodes", activationId);
+  const codeSnap = await getDoc(codeRef);
+
+  if (!codeSnap.exists()) {
+    statusBox.textContent = "QR Code not found.";
+    return;
+  }
+
+  const codeData = codeSnap.data();
+
+  if (codeData.status !== "unused") {
+    statusBox.textContent = "Invalid QR Code Status.";
+    activateBtn.disabled = true;
+    return;
+  }
+
+  statusBox.textContent = "QR ready. Enter item details.";
 
     activateBtn.onclick = async () => {
       const name = itemNameInput.value.trim();
@@ -211,7 +213,9 @@ if (freshData.itemId !== "unassigned") {
             createdAt: serverTimestamp()
           });
           transaction.set(publicRef, { name, description });
-
+          transaction.set(doc(db, "qrRedirects", activationId), {
+             itemId: itemRef.id
+           });
           transaction.update(codeRef, {
             status: "active",
             ownerId: user.uid,
