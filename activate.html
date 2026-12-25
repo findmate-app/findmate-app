@@ -128,10 +128,7 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
 
-  if (!user) {
-    statusBox.textContent = "Please login first.";
-    return;
-  }
+  
 
   try {
     const codeRef = doc(db, "activationCodes", activationId);
@@ -142,11 +139,27 @@ onAuthStateChanged(auth, async (user) => {
       return;
     }
 
-    if (codeSnap.data().status !== "unused") {
-      statusBox.textContent = "This QR Code is Already Activated.";
-      activateBtn.disabled = true;
-      return;
-    }
+    const codeData = codeSnap.data();
+
+if (codeData.status === "active") {
+  if (!codeData.itemId) {
+    statusBox.textContent = "QR item record not found.";
+    return;
+  }
+
+  window.location.href =
+    "item.html?id=" + encodeURIComponent(codeData.itemId);
+  return;
+}
+if (!user) {
+  statusBox.textContent = "Please login first.";
+  return;
+}
+if (codeData.status !== "unused") {
+  statusBox.textContent = "Invalid QR Code Status.";
+  activateBtn.disabled = true;
+  return;
+}
 
     statusBox.textContent = "QR ready. Enter item details.";
 
