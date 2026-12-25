@@ -86,17 +86,31 @@ Register Item
 </div>
 </div>
 <div class="card">
-<div class="card">
   <h2>Notifications</h2>
-  <div id="notificationBox" onclick="document.getElementById('reportsList').scrollIntoView({ behavior: 'smooth' });" style="cursor: pointer;">
+
+  <div id="notificationBox"
+       onclick="document.getElementById('reportsList').scrollIntoView({ behavior: 'smooth' });"
+       style="cursor:pointer;">
     <p>No new notifications.</p>
-  </>
+  </div>
+
+  <h2>Finder Reports</h2>
+
+  <div id="reportsList">
+    <p>No reports received yet.</p>
+  </div>
 </div>
-<h2>Finder Reports</h2>
-<div id="reportsList">
-<p>No reports received yet.</p>
-</div>
-</div>
+
+<div class="card">
+  <h2>Admin QR Batch Generator</h2>
+  <p>Create 50 new unique FINDMATE QR codes.</p>
+
+  <button type="button" id="generateBatchButton">
+    Generate 50 QR Codes
+  </button>
+
+  <div id="batchStatus"></div>
+  <div id="qrBatchList"></div>
 </div>
 
 <script type="module">
@@ -116,8 +130,9 @@ import QRCode from "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm";
   query,
   where,
   getDocs,
+  getDoc,
+  writeBatch,
   serverTimestamp
-    
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
   const firebaseConfig = {
   apiKey: "AIzaSyBU11V6dWbxGi1bsouLO1iMXwg50oS1020",
@@ -307,6 +322,84 @@ await loadItems();
     alert("Item registered successfully!");
   } catch (error) {
     alert("Error: " + error.message);
+  }
+});
+  document.getElementById("generateBatchButton").addEventListener("click", async () => {
+  const status = document.getElementById("batchStatus");
+  const list = document.getElementById("qrBatchList");
+  const button = document.getElementById("generateBatchButton");
+
+  if (!authReady || !currentUser) {
+    alert("Please login first.");
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Checking QR codes...";
+
+  try {
+    const ids = [];
+
+    for (let i = 4; i <= 53; i++) {
+      const id = "FM" + String(i).padStart(5, "0");
+      const existing = await getDoc(doc(db, "activationCodes", id));
+
+      if (existing.exists()) {
+        throw new Error(id + " already exists. No batch created.");
+      }
+
+      ids.push(id);
+    }
+
+    const batch = writeBatch(db);
+
+    ids.forEach((id) => {
+      batch.set(doc(db, "activationCodes", id), {
+        status: "unused",
+        ownerId: "unassigned",
+        itemId: "unassigned"
+      });
+    });
+
+    await batch.commit();
+
+    status.textContent = "50 QR records created!";
+    list.innerHTML = "";
+
+    for (const id of ids) {
+      const url = new URL("activate.html", window.location.href);
+      url.searchParams.set("id", id);
+
+      const image = await QRCode.toDataURL(url.toString());
+
+      const card = document.createElement("div");
+      card.style.cssText =
+        "background:white;padding:15px;margin:15px 0;text-align:center;border:1px solid #ddd;border-radius:10px;";
+
+      const title = document.createElement("h3");
+      title.textContent = "FINDMATE - " + id;
+
+      const qr = document.createElement("img");
+      qr.src = image;
+      qr.style.width = "180px";
+
+      const scanText = document.createElement("p");
+      scanText.textContent = "SCAN TO FIND OWNER";
+      scanText.style.fontWeight = "bold";
+
+      const tagline = document.createElement("small");
+      tagline.textContent = "Lost Today, Found Tomorrow.";
+
+      card.append(title, qr, scanText, tagline);
+      list.appendChild(card);
+    }
+
+    status.textContent = "All 50 QR codes are ready!";
+
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
   }
 });
   </script>
