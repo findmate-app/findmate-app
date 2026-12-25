@@ -159,8 +159,6 @@ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(finderEmail)) {
   alert("Please enter a valid email address.");
   return;
 }
-    return;
-  }
 
   try {
     const itemRef = doc(db, "publicItems", itemId);
