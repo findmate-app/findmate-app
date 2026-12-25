@@ -194,9 +194,9 @@ if (freshData.itemId !== "unassigned") {
             name,
             description,
             ownerId: user.uid,
+            activationCodeId: activationId,
             createdAt: serverTimestamp()
           });
-
           transaction.set(publicRef, { name, description });
 
           transaction.update(codeRef, {
