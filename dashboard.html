@@ -264,14 +264,25 @@ async function loadReports() {
         heading.textContent = "Item: " + item.name;
 
         const finder = document.createElement("p");
-        finder.textContent = "Finder: " + report.finderName;
+finder.textContent = "Finder: " + report.finderName;
 
-        const message = document.createElement("p");
-        message.textContent = "Message: " + report.message;
+const contact = document.createElement("p");
 
-        div.appendChild(heading);
-        div.appendChild(finder);
-        div.appendChild(message);
+if (report.contactConsent === true) {
+  contact.textContent =
+    "Mobile: " + report.finderPhone +
+    " | Email: " + report.finderEmail;
+} else {
+  contact.textContent = "Contact details not shared.";
+}
+
+const message = document.createElement("p");
+message.textContent = "Message: " + report.message;
+
+div.appendChild(heading);
+div.appendChild(finder);
+div.appendChild(contact);
+div.appendChild(message);
 
         reportsList.appendChild(div);
         reportCount++;
