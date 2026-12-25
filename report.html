@@ -56,11 +56,18 @@ button {
 
 <h3>Help Return This Item</h3>
 <p id="itemInfo">Loading item...</p>
-<input type="text" id="finderName"
-placeholder="Your Name">
+<input type="text" id="finderName" placeholder="Your Name">
 
-<textarea id="message"
-placeholder="Message for the owner"></textarea>
+<input type="tel" id="finderPhone" placeholder="Your Mobile Number">
+
+<input type="email" id="finderEmail" placeholder="Your Email Address">
+
+<textarea id="message" placeholder="Message for the owner"></textarea>
+
+<label style="display:flex; gap:8px; align-items:flex-start; margin-top:12px;">
+  <input type="checkbox" id="contactConsent" style="width:auto; margin-top:3px;">
+  <span>I agree to share my contact details with the item owner.</span>
+</label>
 
 <button id="sendButton">Send Report</button>
 
@@ -121,17 +128,37 @@ const itemId = params.get("id");
 
 loadItemInfo();
   document.getElementById("sendButton").addEventListener("click", async () => {
-
-  const finderName = document.getElementById("finderName").value.trim();
-  const message = document.getElementById("message").value.trim();
+const finderName = document.getElementById("finderName").value.trim();
+const finderPhone = document.getElementById("finderPhone").value.trim();
+const finderEmail = document.getElementById("finderEmail").value.trim();
+const message = document.getElementById("message").value.trim();
+const contactConsent = document.getElementById("contactConsent").checked;
+  
 
   if (!itemId) {
     alert("Invalid Item QR Code.");
     return;
   }
 
-  if (!finderName || !message) {
-    alert("Please enter your name and message.");
+if (!finderName || !finderPhone || !finderEmail || !message) {
+  alert("Please fill all fields.");
+  return;
+}
+
+if (!contactConsent) {
+  alert("Please agree to share your contact details.");
+  return;
+}
+
+if (!/^[0-9]{10}$/.test(finderPhone)) {
+  alert("Please enter a valid 10-digit mobile number.");
+  return;
+}
+
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(finderEmail)) {
+  alert("Please enter a valid email address.");
+  return;
+}
     return;
   }
 
@@ -145,16 +172,22 @@ loadItemInfo();
     }
 
     await addDoc(collection(db, "reports"), {
-      itemId: itemId,
-      finderName: finderName,
-      message: message,
-      createdAt: serverTimestamp()
-    });
+  itemId: itemId,
+  finderName: finderName,
+  finderPhone: finderPhone,
+  finderEmail: finderEmail,
+  contactConsent: contactConsent,
+  message: message,
+  createdAt: serverTimestamp()
+});
 
     alert("Report sent successfully!");
 
     document.getElementById("finderName").value = "";
-    document.getElementById("message").value = "";
+document.getElementById("finderPhone").value = "";
+document.getElementById("finderEmail").value = "";
+document.getElementById("message").value = "";
+document.getElementById("contactConsent").checked = false;
 
   } catch (error) {
     alert("Error sending report: " + error.message);
